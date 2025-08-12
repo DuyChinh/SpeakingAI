@@ -1,0 +1,23 @@
+version: '3'
+
+services:
+  ielts-speaking-ai:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      - ./:/app  # Mount current directory for development
+    env_file:
+      - .env
+    # macOS optimized settings
+    environment:
+      - WHISPER_MODEL=${WHISPER_MODEL:-small}  # Use smaller model by default on macOS
+      - WHISPER_DEVICE=cpu
+      - PYTHONUNBUFFERED=1  # Better logging
+    # CPU resource limits for better performance on macOS
+    deploy:
+      resources:
+        limits:
+          cpus: '0.8'  # Use 80% of available CPU
+          memory: 4G   # Limit to 4GB memory
